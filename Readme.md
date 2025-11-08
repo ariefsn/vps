@@ -1,4 +1,4 @@
-# VPS Monitoring — Docker Compose
+# VPS Monitoring
 
 ![Vnstat](https://raw.githubusercontent.com/ariefsn/vps-dashboard/refs/heads/main/assets/vnstat.png)
 
