@@ -1,0 +1,26 @@
+name: vps
+
+services:
+  agent:
+    image: ariefsn/vps-agent:latest
+    container_name: vps-agent
+    network_mode: host
+    environment:
+      - MODE=production
+      - PLAYGROUND=false
+      - SALT=RandomString
+      - PORT=3701
+    volumes:
+      - /usr/bin/vnstat:/usr/bin/vnstat:ro
+      - /var/lib/vnstat:/var/lib/vnstat:ro
+
+  dashboard:
+    image: ariefsn/vps-dashboard:latest
+    container_name: vps-dashboard
+    environment:
+      - APP_NAME=VPS Dashboard
+      - ORIGIN=https://vps-dashboard.yourdomain.com
+      - API_URL=https://vps-agent.yourdomain.com
+      - SALT=RandomString
+    ports:
+      - "3702:5173"
