@@ -11,9 +11,19 @@ services:
       - PLAYGROUND=false
       - SALT=RandomString
       - PORT=3701
+      - DISPLAY
+      - LANG
+      - LC_ALL
+      - TERM
+      - TERM_PROGRAM
+      - TERM_PROGRAM_VERSION
+    devices:
+      - /dev/dri:/dev/dri
     volumes:
       - /usr/bin/vnstat:/usr/bin/vnstat:ro
       - /var/lib/vnstat:/var/lib/vnstat:ro
+      - /usr/bin/fastfetch:/usr/bin/fastfetch:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix
 
   dashboard:
     image: ariefsn/vps-dashboard:latest

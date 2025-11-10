@@ -1,11 +1,25 @@
 # VPS Monitoring
 
 ![Vnstat](https://raw.githubusercontent.com/ariefsn/vps-dashboard/refs/heads/main/assets/vnstat.png)
+![Fastfetch](https://raw.githubusercontent.com/ariefsn/vps-dashboard/refs/heads/main/assets/fastfetch.png)
 
 This folder contains a ready-to-run Docker Compose setup for the VPS monitoring stack:
 
-- Agent (`ariefsn/vps-agent`): Go GraphQL service reading `vnstat` data
+- Agent (`ariefsn/vps-agent`): Go GraphQL service reading `vnstat` and `fastfetch` data
 - Dashboard (`ariefsn/vps-dashboard`): SvelteKit frontend (Bun runtime)
+
+New feature: Fastfetch system information
+- The dashboard can display rich system info collected by the agent via `fastfetch` (OS, CPU/GPU, memory, disk, local IP, uptime, etc.).
+- Ensure `fastfetch` is installed on the monitored host (e.g., `apt install fastfetch` on Debian/Ubuntu).
+- If your agent image does not include `fastfetch`, you can mount the host binary into the container:
+
+```yaml
+  agent:
+    volumes:
+      - /usr/bin/fastfetch:/usr/bin/fastfetch:ro
+```
+
+For GraphQL schema, queries, and subscriptions, see the backend README.
 
 Important: `SALT` must be identical across the agent and dashboard. The dashboard signs requests using `HMAC-SHA256(timestamp, SALT)`; mismatches cause authentication failures.
 
@@ -14,6 +28,7 @@ Important: `SALT` must be identical across the agent and dashboard. The dashboar
 - Docker and Docker Compose installed
 - Linux host with `vnstat` installed and data at `/var/lib/vnstat`
   - Example install: `apt install vnstat` (Debian/Ubuntu) or `yum install vnstat` (RHEL/CentOS)
+- `fastfetch` installed on the monitored machine (required for Fastfetch feature)
 - Ensure required ports are available:
   - Agent: `3701` (using host network mode)
   - Dashboard: `3702` (mapped to `5173` in the container)
@@ -29,19 +44,29 @@ services:
   agent:
     image: ariefsn/vps-agent:latest
     container_name: vps-agent
+    mem_limit: 10m    
     network_mode: host
     environment:
       - MODE=production
       - PLAYGROUND=false
       - SALT=RandomString
       - PORT=3701
+      - DISPLAY
+      - LANG
+      - LC_ALL
+      - TERM
+      - TERM_PROGRAM
+      - TERM_PROGRAM_VERSION
     volumes:
       - /usr/bin/vnstat:/usr/bin/vnstat:ro
       - /var/lib/vnstat:/var/lib/vnstat:ro
+      - /usr/bin/fastfetch:/usr/bin/fastfetch:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix
 
   dashboard:
     image: ariefsn/vps-dashboard:latest
     container_name: vps-dashboard
+    mem_limit: 50m
     environment:
       - APP_NAME=VPS Dashboard
       - ORIGIN=https://vps-dashboard.yourdomain.com
@@ -95,13 +120,13 @@ docker compose up -d
 
 ## References
 
-- Dashboard: `https://github.com/ariefsn/vps-dashboard`
-- Agent: `https://github.com/ariefsn/vps-agent`
+- Dashboard: [https://github.com/ariefsn/vps-dashboard](https://github.com/ariefsn/vps-dashboard)
+- Agent: [https://github.com/ariefsn/vps-agent](https://github.com/ariefsn/vps-agent)
 - Docker images:
-  - Dashboard: `ariefsn/vps-dashboard`
-  - Agent: `ariefsn/vps-agent`
+  - Dashboard: [ariefsn/vps-dashboard](https://hub.docker.com/r/ariefsn/vps-dashboard)
+  - Agent: [ariefsn/vps-agent](https://hub.docker.com/r/ariefsn/vps-agent)
 
-If you need a Compose-based deployment for the dashboard alone, see `https://github.com/ariefsn/vps`.
+If you need a Compose-based deployment for the dashboard alone, see [https://github.com/ariefsn/vps](https://github.com/ariefsn/vps).
 
 ## Authentication
 
